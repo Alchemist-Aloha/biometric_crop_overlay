@@ -1,0 +1,15 @@
+name: biometric_crop_overlay
+description: Fixed-aspect biometric crop guides and rotation controls for portrait photos in Flutter.
+version: 0.1.0
+repository: https://github.com/Alchemist-Aloha/biometric_crop_overlay
+issue_tracker: https://github.com/Alchemist-Aloha/biometric_crop_overlay/issues
+environment:
+  sdk: '>=3.12.0 <4.0.0'
+  flutter: '>=3.44.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
