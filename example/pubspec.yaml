@@ -1,0 +1,11 @@
+name: biometric_crop_overlay_example
+publish_to: none
+environment:
+  sdk: '>=3.12.0 <4.0.0'
+  flutter: '>=3.44.0'
+dependencies:
+  biometric_crop_overlay:
+    path: ..
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0

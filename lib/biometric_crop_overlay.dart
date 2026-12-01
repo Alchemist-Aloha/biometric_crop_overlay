@@ -6,10 +6,15 @@ import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
-/// Source-space rectangle sampled after rotating the image about its center.
+/// Crop geometry in source pixels, with rotation about the rectangle center.
 class BiometricCropValue {
+  /// Creates a crop rectangle and its clockwise rotation in degrees.
   const BiometricCropValue(this.rect, this.rollDegrees);
+
+  /// The center and size of the crop before applying the sampling rotation.
   final Rect rect;
+
+  /// Clockwise image rotation in degrees; negative values turn left.
   final double rollDegrees;
 
   /// Maps the unrotated point to its position in the crop's coordinate system.
@@ -24,6 +29,7 @@ Offset _rotate(Offset point, double theta) {
 
 /// Maintains a crop that cannot expose pixels beyond the rotated source.
 class BiometricCropController extends ChangeNotifier {
+  /// Starts with the largest centered crop for the specified width/height.
   BiometricCropController({
     required this.imageSize,
     required double aspectRatio,
@@ -31,10 +37,15 @@ class BiometricCropController extends ChangeNotifier {
     _value = _constrain(imageSize.center(Offset.zero), double.infinity, 0);
   }
 
+  /// Decoded source dimensions in pixels, after EXIF orientation is applied.
   final Size imageSize;
   double _aspectRatio;
+
+  /// Crop width divided by crop height.
   double get aspectRatio => _aspectRatio;
   late BiometricCropValue _value;
+
+  /// Current crop geometry. Assigning it constrains the region to the image.
   BiometricCropValue get value => _value;
 
   set value(BiometricCropValue next) {
@@ -80,6 +91,7 @@ class BiometricCropController extends ChangeNotifier {
     );
   }
 
+  /// Changes the width/height ratio while preserving as much of the crop as fits.
   void setAspectRatio(double ratio) {
     if (ratio == _aspectRatio) return;
     _aspectRatio = ratio;
@@ -95,9 +107,16 @@ class BiometricCropController extends ChangeNotifier {
   /// Rotates clockwise by up to half a turn; negative values turn left.
   void setRollDegrees(double degrees) =>
       value = BiometricCropValue(value.rect, degrees);
+
+  /// Restores the largest centered crop at zero rotation.
   void reset() =>
       value = _constrain(imageSize.center(Offset.zero), double.infinity, 0);
 
+  /// Fits the crop to source-pixel landmarks.
+  ///
+  /// Order the eyes left to right as seen in the upright face. For a rotated
+  /// source, supply the source-space crown-to-chin vector as [headAxis].
+  /// [targetHeadRatio] and [targetEyeFromBottom] are fractions of crop height.
   void snapToLandmarks({
     required Rect headBounds,
     required Offset leftEye,
@@ -132,18 +151,30 @@ class BiometricCropController extends ChangeNotifier {
 
 /// Guide dimensions are fractions of the photo height, not the screen height.
 class CropGuides {
+  /// Creates a head-height band and an optional eye band.
   const CropGuides({
     required this.headMin,
     required this.headMax,
     this.eyeMinFromBottom,
     this.eyeMaxFromBottom,
   });
-  final double headMin, headMax;
-  final double? eyeMinFromBottom, eyeMaxFromBottom;
+
+  /// Minimum head height as a fraction of crop height.
+  final double headMin;
+
+  /// Maximum head height as a fraction of crop height.
+  final double headMax;
+
+  /// Lower eye-line bound measured upward from the bottom of the crop.
+  final double? eyeMinFromBottom;
+
+  /// Upper eye-line bound measured upward from the bottom of the crop.
+  final double? eyeMaxFromBottom;
 }
 
 /// Shows a cropped, transformed source and accepts pointer, pinch, and key edits.
 class BiometricCropOverlay extends StatefulWidget {
+  /// Displays an image with its controller and biometric framing guides.
   const BiometricCropOverlay({
     super.key,
     required this.controller,
@@ -156,13 +187,32 @@ class BiometricCropOverlay extends StatefulWidget {
     this.onBrushPoint,
     this.onCompare,
   });
+
+  /// The caller-owned controller used to read and change the crop.
   final BiometricCropController controller;
+
+  /// Source image provider. Its image geometry must match the controller.
   final ImageProvider image;
+
+  /// The head-height and eye-line bands to paint over the image.
   final CropGuides guides;
+
+  /// Whether to paint the biometric guide rails.
   final bool showGuides;
+
+  /// Optional guide ID to emphasize: `head`, `eyes`, or `frame`.
   final String? highlightedGuide;
-  final VoidCallback? onEditStart, onEditEnd;
+
+  /// Called when a pan, zoom, nudge, or brush edit begins.
+  final VoidCallback? onEditStart;
+
+  /// Called when a pan, zoom, nudge, or brush edit ends.
+  final VoidCallback? onEditEnd;
+
+  /// Receives source-pixel positions instead of panning when set.
   final ValueChanged<Offset>? onBrushPoint;
+
+  /// Receives true while Space is pressed in the viewport, then false on release.
   final ValueChanged<bool>? onCompare;
 
   @override

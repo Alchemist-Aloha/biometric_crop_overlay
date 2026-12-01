@@ -4,17 +4,19 @@ A Flutter viewport for a fixed-aspect portrait crop. Construct a `BiometricCropC
 
 The controller returns a crop rectangle in source-image pixels and a clockwise image roll from −180° to +180°. Render by applying the inverse rotation around the rectangle center when sampling the source. `snapToLandmarks` expects an ordered pair of source-space eyes: viewer-left and viewer-right in the upright face. If the source is sideways or upside down, pass its crown-to-chin vector as `headAxis`. The guides are visual aids, not document certification.
 
-## Use from Git
+## Install
 
-```yaml
-dependencies:
-  biometric_crop_overlay:
-    git: https://github.com/Alchemist-Aloha/biometric_crop_overlay.git
+```sh
+flutter pub add biometric_crop_overlay
 ```
 
 Set the controller's `imageSize` to the decoded, orientation-normalized photo dimensions. Give the overlay bounded width and height and dispose the controller with its owning widget.
 
 ```dart
+import 'package:biometric_crop_overlay/biometric_crop_overlay.dart';
+import 'package:flutter/widgets.dart';
+
+// In the widget that owns the crop:
 final controller = BiometricCropController(
   imageSize: const Size(1200, 1600),
   aspectRatio: 35 / 45,
@@ -32,4 +34,14 @@ final crop = BiometricCropOverlay(
 );
 ```
 
-Run `flutter test` from this repository to check crop geometry.
+## Try the example
+
+The web example uses a generated portrait, with pan, zoom, and a free-angle
+rotation slider. From the package checkout:
+
+```sh
+cd example
+flutter run -d chrome
+```
+
+Run `flutter test` from the package root to check crop geometry.
